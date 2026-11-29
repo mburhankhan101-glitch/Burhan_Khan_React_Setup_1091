@@ -16,6 +16,17 @@ npx expo start
 
 Then scan the QR code with Expo Go, press `a` for an Android emulator, or `w` for the browser.
 
+## Screenshots
+
+Captured from this app running through Expo on a 375×812 phone viewport.
+
+| Sign Up | Filled in | Login |
+|---|---|---|
+| ![Sign Up screen](screenshots/01-signup-screen.jpg) | ![Sign Up filled in](screenshots/02-signup-filled.jpg) | ![Login screen](screenshots/03-login-screen.jpg) |
+
+The third shot is what the app shows straight after pressing **Register** — the
+switch to Login happens on its own, with no navigation library involved.
+
 ## How it works
 
 `App.js` holds the whole of the app's state with `useState`:
