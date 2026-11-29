@@ -1,92 +1,100 @@
-# FIrst pro — Android Studio Setup
-
-First Android project, built to verify that the Android Studio toolchain, Gradle build and
-emulator are set up and working. The app is a single screen that renders `Hello Android!`
-using Jetpack Compose.
+# Task Manager & Profile App — React Native
 
 **Burhan Khan — 1091**
+Mobile Application Development, UMT
 
-## Tech stack
-
-| | |
-|---|---|
-| Language | Kotlin 2.2.10 |
-| UI toolkit | Jetpack Compose (Material 3, BOM 2026.02.01) |
-| Build | Gradle 9.6.0, Android Gradle Plugin 9.4.1 |
-| Package | `com.example.firstpro` |
-| SDK | compileSdk 37, targetSdk 37, minSdk 24 |
-| Java | 11 |
-
-## Proof of setup
-
-### App rendering
-
-![Hello Android! rendered from MainActivity.kt](emulator-proof.png)
-
-The `Greeting` composable from `MainActivity.kt` rendering `Hello Android!`, shown in the
-Android Studio preview pane.
-
-### Project structure
-
-![Android Studio project structure](structure-proof.png)
-
-The project tree in Android Studio: the `app` module, the Gradle wrapper and `settings.gradle.kts`,
-`build.gradle.kts` and `gradle.properties` at the root.
-
-## The code
-
-`app/src/main/java/com/example/firstpro/MainActivity.kt`:
-
-```kotlin
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            FIrstProTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-```
+Assignment 2: a React Native app with a **Sign Up** screen and a **Login** screen.
+Screens are swapped by conditional rendering, with no navigation library, and the
+inputs and buttons are reusable components driven entirely by props.
 
 ## Running it
 
-Open the project in Android Studio, let Gradle sync, then pick an emulator and press Run.
-
-From the command line:
-
 ```bash
-./gradlew assembleDebug          # build the debug APK
-./gradlew installDebug           # install on a running emulator or device
+npm install
+npx expo start
 ```
 
-On Windows, use `gradlew.bat` instead of `./gradlew`.
+Then scan the QR code with Expo Go, press `a` for an Android emulator, or `w` for the browser.
 
-`local.properties` is not committed, as it holds the local SDK path. Android Studio
-regenerates it on first open.
+## How it works
 
-## Project layout
+`App.js` holds the whole of the app's state with `useState`:
+
+```js
+const [users, setUsers] = useState([]);     // every registered user
+const [screen, setScreen] = useState('signup');  // which screen is showing
+```
+
+**Sign up.** Pressing *Register* appends an object to the `users` array:
+
+```js
+{ fullName, email, birthDate, phone, password }
+```
+
+The array holds as many users as you register. After a successful signup the app
+switches to the Login screen on its own.
+
+**Login.** Pressing *Log In* looks for a matching object in the array:
+
+| Result | Alert |
+|---|---|
+| Email and password both match | `User login successfully` |
+| No match | `User not found` |
+
+The email comparison ignores case and surrounding spaces; the password must match exactly.
+
+## Project structure
 
 ```
-app/src/main/java/com/example/firstpro/
-├── MainActivity.kt          # entry point, Compose setup
-└── ui/theme/
-    ├── Color.kt             # colour palette
-    ├── Theme.kt             # Material 3 theme
-    └── Type.kt              # typography
+App.js                      # state, and the conditional rendering between screens
+theme.js                    # shared colours and spacing
+components/
+├── AppInput.js             # reusable labelled input
+└── AppButton.js            # reusable button (primary and social variants)
+screens/
+├── SignUpScreen.js
+└── LoginScreen.js
+assignment-1-android/       # Assignment 1, kept for reference
 ```
+
+## Reusable components
+
+`AppInput` renders every text field in the app. Each difference between one field
+and the next is a prop:
+
+| Prop | What it changes |
+|---|---|
+| `label` | the small grey label above the box |
+| `placeholder` | the greyed-out example text |
+| `secureTextEntry` | hides the characters, for passwords |
+| `keyboardType` | e.g. the email or phone keypad |
+| `autoCapitalize` | capitalises names, leaves emails alone |
+| `leftText` | content inside the box on the left, e.g. the country flag |
+| `rightText`, `onPressRight` | a tappable glyph on the right, e.g. the eye toggle |
+
+`AppButton` renders every button. `variant="primary"` is the solid blue button;
+`variant="social"` is the bordered white button, with `icon`, `iconColor` and
+`iconBackground` for the Google and Facebook marks.
+
+## Meeting the restrictions
+
+| Restriction | How it is met |
+|---|---|
+| No React Navigation | `App.js` renders `SignUpScreen` or `LoginScreen` from the `screen` state |
+| No Redux or Context API | all state is `useState`, lifted into `App.js` |
+| No external UI libraries | only core React Native components: `View`, `Text`, `TextInput`, `TouchableOpacity`, `ScrollView`, `SafeAreaView`, `KeyboardAvoidingView`, `Alert`, `StyleSheet` |
+
+No icon library either — the calendar, eye, flag and social marks are Unicode
+characters and styled `View`s.
+
+## Notes
+
+- Users are held in memory only, so the list empties when the app restarts. The
+  assignment asks for an array of objects, not stored data.
+- *Forgot Password*, *Continue with Google* and *Continue with Facebook* are
+  pressable and show a message saying they are outside the scope of this assignment.
+
+## Assignment 1
+
+The Android Studio setup project is in [`assignment-1-android/`](assignment-1-android/),
+along with its proof screenshots.
